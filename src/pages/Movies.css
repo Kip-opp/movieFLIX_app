@@ -1,0 +1,27 @@
+.movies {
+  background-color: #111;
+  min-height: 100vh;
+  padding: 100px 50px 50px;
+  color: white;
+}
+
+.movies__title {
+  font-size: 2.5rem;
+  margin-bottom: 30px;
+  font-weight: 700;
+}
+
+.movies__content {
+  margin-top: 20px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .movies {
+    padding: 80px 20px 30px;
+  }
+
+  .movies__title {
+    font-size: 2rem;
+  }
+}

@@ -1,0 +1,121 @@
+.row {
+  margin-left: 50px;
+  margin-bottom: 3px; /* Clean 3px spacing between rows */
+  padding: 10px 0;
+}
+
+.row__title {
+  color: #e5e5e5;
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin-bottom: 15px;
+  transition: color 0.3s ease;
+  cursor: default;
+}
+
+.row__title:hover {
+  color: white;
+}
+
+.row__container {
+  position: relative;
+  padding-right: 50px;
+}
+
+.row__posters {
+  display: flex;
+  overflow-x: scroll;
+  overflow-y: hidden;
+  padding: 20px 0;
+  gap: 10px;
+  scroll-behavior: smooth;
+}
+
+/* Hide scrollbar but keep scrolling functionality */
+.row__posters::-webkit-scrollbar {
+  display: none;
+}
+
+.row__posters {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.row__button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 100;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  border: none;
+  font-size: 3rem;
+  padding: 10px 15px;
+  cursor: pointer;
+  opacity: 0;
+  transition: all 0.3s ease;
+  border-radius: 4px;
+  height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.row__container:hover .row__button {
+  opacity: 1;
+}
+
+.row__button:hover {
+  background: rgba(0, 0, 0, 0.95);
+  transform: translateY(-50%) scale(1.1);
+}
+
+.row__button:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+.row__button--left {
+  left: 0;
+  padding-right: 20px;
+}
+
+.row__button--right {
+  right: 50px;
+  padding-left: 20px;
+}
+
+.row--loading {
+  color: white;
+  padding: 20px 50px;
+  font-size: 1rem;
+  color: #999;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .row {
+    margin-left: 20px;
+  }
+
+  .row__title {
+    font-size: 1.2rem;
+  }
+
+  .row__container {
+    padding-right: 20px;
+  }
+
+  .row__button {
+    font-size: 2rem;
+    height: 100px;
+    padding: 8px 12px;
+  }
+
+  .row__button--right {
+    right: 20px;
+  }
+
+  .row__posters {
+    gap: 8px;
+  }
+}
