@@ -4,7 +4,7 @@ A modern, feature-rich streaming application built with React that provides user
 
 ## Application Screenshot
 
-![MovieFlix Application Screenshot](./public/screenshot.png)
+![MovieFlix Application Screenshot](/screenshot.png)
 
 ## 📋 Table of Contents
 
