@@ -1,208 +1,121 @@
-# MovieFlix - Netflix-Style Streaming Application
+# MovieFlix · Streaming-style discovery
 
-A modern, feature-rich streaming application built with React that provides users with a Netflix-like experience for discovering, browsing, and managing their favorite movies and TV shows.
+A React + Vite single-page app for browsing TMDB catalog data through a Vercel-hosted TMDB proxy. Designed as a layered, production-ready prototype that can be promoted to a real streaming product.
 
-## Application Screenshot
+## Highlights
 
-![MovieFlix Application Screenshot](/screenshot.png)
+- **Server-only TMDB credentials** — keys live in Vercel Functions, never in the browser bundle.
+- **Edge-cached responses** via `s-maxage` / `stale-while-revalidate` cache headers.
+- **Real `/search` route** with `URLSearchParams` and cancellation via `AbortController`.
+- **Graceful fallbacks** — every image has an inline SVG poster fallback; every fetch has loading/error states.
+- **Vercel-ready** — `vercel.json` rewrites handle SPA deep links; `/api/*` resolves to serverless functions first.
 
-## 📋 Table of Contents
-
-- [Project Overview](#project-overview)
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Installation](#installation)
-- [Environment Variables](#environment-variables)
-- [Project Structure](#project-structure)
-- [Available Scripts](#available-scripts)
-- [Usage](#usage)
-- [Architecture](#architecture)
-- [Contributing](#contributing)
-- [License](#license)
-
-## 🎬 Project Overview
-
-MovieFlix is a responsive streaming platform that leverages the Movie Database (TMDB) API to deliver a curated collection of movies and TV shows. The application features an intuitive user interface with smooth animations, personalized watchlists, and comprehensive content discovery tools.
-
-## ✨ Features
-
-- **Dynamic Content Discovery**: Browse trending movies, Netflix Originals, and categorized collections including Action, Comedy, Horror, Romance, and Documentaries
-- **Personalized Watchlist**: Add or remove movies to your personal "My List" with persistent localStorage storage
-- **Detailed Content Pages**: View comprehensive information about movies and TV shows including descriptions, ratings, and trailers
-- **Responsive Navigation**: Seamless navigation between Home, Movies, TV Shows, and My List sections
-- **Smooth Animations**: Interactive animations and transitions powered by Framer Motion
-- **Search Functionality**: Find specific movies or shows across the entire database
-- **Real-time Data**: Fetch and display up-to-date content from TMDB API
-- **Error Handling**: Robust error handling and loading states for enhanced user experience
-
-## 🛠 Tech Stack
-
-| Technology | Purpose |
-|-----------|---------|
-| **React 19** | UI framework and component library |
-| **React Router v7** | Client-side routing and navigation |
-| **Tailwind CSS 4** | Utility-first CSS framework for styling |
-| **Framer Motion** | Animation and motion library |
-| **Axios** | HTTP client for API requests |
-| **Vite** | Lightning-fast build tool and dev server |
-| **TMDB API** | Movie and TV show data source |
-
-## 🚀 Installation
-
-### Prerequisites
-- Node.js (v16 or higher)
-- npm or yarn package manager
-
-### Setup Instructions
-
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd my-project
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Configure environment variables**
-   Create a `.env.local` file in the project root with the following variables:
-   ```
-   VITE_TMDB_API_KEY=your_api_key_here
-   VITE_TMDB_BASE_URL=https://api.themoviedb.org/3
-   VITE_TMDB_IMAGE_BASE_URL=https://image.tmdb.org/t/p/original
-   ```
-
-4. **Start the development server**
-   ```bash
-   npm run dev
-   ```
-
-5. **Open in browser**
-   Navigate to `http://localhost:5173`
-
-## 🔐 Environment Variables
-
-Before running the application, ensure you have the following environment variables configured:
-
-| Variable | Description |
-|----------|-------------|
-| `VITE_TMDB_API_KEY` | Your TMDB API key (obtain from [themoviedb.org](https://www.themoviedb.org/)) |
-| `VITE_TMDB_BASE_URL` | TMDB API base URL |
-| `VITE_TMDB_IMAGE_BASE_URL` | TMDB image CDN base URL |
-
-## 📁 Project Structure
+## Architecture (Phase 1)
 
 ```
+Browser  ─►  Vercel Edge  ─►  /api/tmdb/*  ─►  TMDB API (server-side)
+                                       │
+                                       └─► Cache-Control: s-maxage=…; stale-while-revalidate=…
+```
+
+## Project structure
+
+```
+api/
+├── _tmdb.js                # shared TMDB fetch helper (timeout, cache headers)
+├── health.js
+└── tmdb/
+    ├── discover.js
+    ├── search.js
+    ├── trending.js
+    └── movie/
+        ├── [id].js
+        └── [id]/videos.js
 src/
-├── components/          # Reusable React components
-│   ├── Banner.jsx       # Hero banner with featured content
-│   ├── Footer.jsx       # Application footer
-│   ├── MovieCard.jsx    # Individual movie/show card
-│   ├── Navbar.jsx       # Navigation bar
-│   └── Row.jsx          # Horizontal scrollable content row
-├── context/             # React Context for state management
-│   └── MyListContext.jsx# Global watchlist context
-├── hooks/               # Custom React hooks
-│   ├── useFetch.js      # Data fetching logic
-│   ├── useMovieTrailer.js # Trailer fetching logic
-│   └── useMyList.js     # Watchlist management
-├── pages/               # Page components for routing
-│   ├── Home.jsx         # Home/dashboard page
-│   ├── Movies.jsx       # Movies browsing page
-│   ├── TVShows.jsx      # TV shows page
-│   ├── MyList.jsx       # User's personal watchlist
-│   └── MovieDetail.jsx  # Individual movie details page
-├── utils/               # Utility functions and constants
-│   ├── constants.js     # App constants and helpers
-│   └── requests.js      # API endpoint configurations
-├── assets/              # Static assets (images, icons)
-├── App.jsx              # Root component with routing
-├── main.jsx             # Application entry point
-├── App.css              # Global styles
-└── index.css            # Base styles
+├── components/
+│   ├── Banner.jsx          # Featured hero
+│   ├── Footer.jsx
+│   ├── MediaCard.jsx       # Poster / backdrop card with fallback
+│   ├── Navbar.jsx          # Scroll-aware nav + search
+│   └── Row.jsx             # Horizontal carousel
+├── context/MyListContext.jsx
+├── hooks/
+│   ├── useFetch.js         # AbortController-aware fetcher
+│   ├── useMovieTrailer.js
+│   └── useMyList.js        # localStorage fallback
+├── lib/apiClient.js        # fetch wrapper with normalized errors
+├── pages/
+│   ├── Home.jsx
+│   ├── Movies.jsx
+│   ├── TVShows.jsx
+│   ├── MyList.jsx
+│   ├── Search.jsx
+│   └── MovieDetail.jsx
+├── utils/
+│   ├── constants.js        # image URL helpers, truncate
+│   └── requests.js         # /api/tmdb/* URLs
+├── App.jsx
+├── App.css
+└── main.jsx
+public/
+├── favicon.svg
+└── poster-fallback.svg
+vercel.json
+.env.example
 ```
 
-## 📝 Available Scripts
+## Local development
 
-### Development
 ```bash
+cp .env.example .env.local
+# fill in TMDB_API_KEY or TMDB_API_TOKEN
+
+npm install
 npm run dev
 ```
-Starts the Vite development server with hot module replacement (HMR).
 
-### Production Build
-```bash
-npm run build
-```
-Creates an optimized production build in the `dist/` directory.
+The Vite dev server proxies `/api/*` directly to Vercel Functions via the same paths during `vercel dev`, or you can run the Vercel CLI alongside.
 
-### Preview Production Build
-```bash
-npm run preview
-```
-Previews the production build locally.
+## Scripts
 
-### Linting
-```bash
-npm run lint
-```
-Runs ESLint to check code quality and consistency.
+| Command | What it does |
+|---------|--------------|
+| `npm run dev` | Vite dev server |
+| `npm run build` | Production build to `dist/` |
+| `npm run lint` | ESLint |
+| `npm run check` | `lint` + `build` (CI gate) |
+| `npm run preview` | Preview the built bundle |
 
-## 💡 Usage
+## Environment variables
 
-### Browsing Content
-- Navigate through different categories using the main navigation
-- Hover over movie cards to see additional details
-- Click on any movie to view comprehensive details and trailers
+Server-only (set in Vercel → Project → Settings → Environment Variables):
 
-### Managing Your List
-- Click the "+" button on any movie card to add it to your watchlist
-- Access your personalized list from the "My List" navigation item
-- Your list persists across browser sessions using localStorage
+| Variable | Notes |
+|----------|-------|
+| `TMDB_API_KEY` | TMDB v3 API key |
+| `TMDB_API_TOKEN` | TMDB v4 read access token (preferred) |
+| `TMDB_BASE_URL` | Defaults to `https://api.themoviedb.org/3` |
 
-### Viewing Trailers
-- Open a movie's detail page to watch its official trailer
-- Trailers are fetched on-demand from the TMDB API
+Client-safe (only public values here, never secrets):
 
-## 🏗 Architecture
+| Variable | Notes |
+|----------|-------|
+| `VITE_TMDB_IMAGE_BASE_URL` | Image CDN base. Defaults to `https://image.tmdb.org/t/p`. |
 
-### State Management
-The application uses **React Context API** for global state management, specifically for the My List feature. This provides:
-- Centralized watchlist management
-- Easy access from any component
-- Reduced prop drilling
+See `.env.example`.
 
-### Custom Hooks
-- **useFetch**: Abstracts API data fetching logic with loading and error states
-- **useMyList**: Manages watchlist persistence with localStorage
-- **useMovieTrailer**: Handles trailer content retrieval
+## Deploying to Vercel
 
-### API Integration
-All TMDB API endpoints are centralized in `requests.js` for maintainability and consistency. The application uses Axios for HTTP requests with automatic error handling.
+1. Push to GitHub.
+2. Vercel → **New Project** → import the repo.
+3. Framework preset: **Vite**. Build: `npm run build`. Output: `dist`.
+4. Add the three server-only `TMDB_*` variables.
+5. Every PR gets a preview URL; `main` is production.
 
-### Styling
-Tailwind CSS is used for responsive, utility-first styling with a dark theme matching Netflix's design language.
+## Roadmap
 
-## 🤝 Contributing
+- **Phase 2** — auth + Supabase Postgres for synced watchlists.
+- **Phase 3** — TanStack Query, infinite scroll, genre/year/language filters, analytics.
+- **Phase 4** — licensed media plane with HLS playback and signed URLs.
 
-Contributions are welcome! Please follow these guidelines:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## 📄 License
-
-This project is open source and available under the MIT License. See the LICENSE file for more details.
-
-## 🎓 Developed By
-
-Built with ❤️ as a professional streaming platform demonstration.
-
----
-
-For more information about the TMDB API, visit [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api)
+Attribution: metadata provided by TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.
