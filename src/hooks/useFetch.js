@@ -1,34 +1,54 @@
-import { useState, useEffect } from 'react';
-import axios from 'axios';
+import { useEffect, useReducer } from 'react';
+import { getJson } from '../lib/apiClient.js';
+
+const initialState = { data: [], loading: true, error: null };
+
+function reducer(state, action) {
+  switch (action.type) {
+    case 'start':
+      return { ...state, loading: true, error: null };
+    case 'success':
+      return { data: action.data, loading: false, error: null };
+    case 'failure':
+      return { data: [], loading: false, error: action.error };
+    case 'reset':
+      return initialState;
+    default:
+      return state;
+  }
+}
 
 function useFetch(url) {
-    const [data, setData] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+  const [state, dispatch] = useReducer(reducer, { ...initialState, loading: Boolean(url) });
 
-    useEffect(() => {
-        const fetchData = async () => {setLoading (true);
-            try {
-                const response = await axios.get(url);
-                setData(response.data.results);
-                setError(null);
-            } catch (err) {
-                setError(err.message);
-                setData([]);
-            } finally {
-                setLoading(false);
-            }
-        };
+  useEffect(() => {
+    if (!url) {
+      dispatch({ type: 'reset' });
+      return undefined;
+    }
 
-        fetchData();
-    }, [url]);
+    const controller = new AbortController();
+    let active = true;
+    dispatch({ type: 'start' });
 
-    return { data, loading, error };
+    getJson(url, { signal: controller.signal })
+      .then((payload) => {
+        if (!active) return;
+        const results = Array.isArray(payload?.results) ? payload.results : [];
+        dispatch({ type: 'success', data: results });
+      })
+      .catch((err) => {
+        if (!active || err.name === 'AbortError') return;
+        dispatch({ type: 'failure', error: err });
+      });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [url]);
+
+  return state;
 }
 
 export default useFetch;
-
-//"This custom hook abstracts data fetching logic so it's reusable across components"
-// "useEffect with [url] dependency ensures refetch when URL changes"
-// "axios simplifies HTTP requests and error handling"
-// "Returns data, loading state, and error for easy consumption in components"
