@@ -1,69 +1,140 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useReducer } from 'react';
 import { motion } from 'framer-motion';
-import axios from 'axios';
+import { getJson } from '../lib/apiClient.js';
 import requests from '../utils/requests';
-import { IMAGE_BASE_URL, truncate } from '../utils/constants';
+import { backdropUrl, truncate } from '../utils/constants';
 import './Banner.css';
 
+const initialState = { movie: null, loading: true };
+
+function reducer(state, action) {
+  switch (action.type) {
+    case 'ready':
+      return { movie: action.movie, loading: false };
+    case 'failure':
+      return { movie: null, loading: false };
+    case 'reset':
+      return initialState;
+    default:
+      return state;
+  }
+}
+
 function Banner() {
-  const [movie, setMovie] = useState(null);
+  const [state, dispatch] = useReducer(reducer, initialState);
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await axios.get(requests.fetchNetflixOriginals);
-        const movies = response.data.results;
-        setMovie(movies[Math.floor(Math.random() * movies.length)]);
-      } catch (error) {
-        console.error('Error fetching banner:', error);
-      }
-    };
+    const controller = new AbortController();
+    let active = true;
 
-    fetchData();
+    getJson(requests.trending, { signal: controller.signal })
+      .then((payload) => {
+        if (!active) return;
+        const list = Array.isArray(payload?.results) ? payload.results : [];
+        const candidates = list.filter((m) => m?.backdrop_path);
+        if (candidates.length === 0) {
+          dispatch({ type: 'failure' });
+          return;
+        }
+        dispatch({ type: 'ready', movie: candidates[Math.floor(Math.random() * candidates.length)] });
+      })
+      .catch((err) => {
+        if (!active || err.name === 'AbortError') return;
+        dispatch({ type: 'failure' });
+      });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, []);
 
-  if (!movie) return <div className="banner--loading">Loading...</div>;
+  if (state.loading) {
+    return (
+      <header className="banner banner--loading">
+        <div className="banner__shimmer" aria-hidden="true" />
+      </header>
+    );
+  }
+
+  if (!state.movie) {
+    return (
+      <header className="banner banner--loading">
+        <p>Nothing to feature right now.</p>
+      </header>
+    );
+  }
+
+  const movie = state.movie;
+  const bg = backdropUrl(movie.backdrop_path);
 
   return (
     <motion.header
       className="banner"
       style={{
         backgroundSize: 'cover',
-        backgroundImage: `url(${IMAGE_BASE_URL}${movie.backdrop_path})`,
+        backgroundImage: bg ? `url(${bg})` : undefined,
         backgroundPosition: 'center center',
       }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 1 }}
+      transition={{ duration: 0.9 }}
     >
       <div className="banner__contents">
-        <motion.h1 
+        <motion.h1
           className="banner__title"
-          initial={{ x: -100, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          transition={{ delay: 0.3, duration: 0.8 }}
+          initial={{ y: 24, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.25, duration: 0.7 }}
         >
           {movie?.title || movie?.name || movie?.original_name}
         </motion.h1>
 
-        <motion.div 
-          className="banner__buttons"
-          initial={{ x: -100, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          transition={{ delay: 0.5, duration: 0.8 }}
+        <motion.div
+          className="banner__meta"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.4, duration: 0.7 }}
         >
-          <button className="banner__button">Play</button>
-          <button className="banner__button">My List</button>
+          {movie?.vote_average ? (
+            <span className="banner__chip">★ {movie.vote_average.toFixed(1)}</span>
+          ) : null}
+          {movie?.release_date ? (
+            <span className="banner__chip">{movie.release_date.split('-')[0]}</span>
+          ) : null}
+          {movie?.media_type ? (
+            <span className="banner__chip banner__chip--ghost">
+              {movie.media_type === 'tv' ? 'Series' : 'Film'}
+            </span>
+          ) : null}
         </motion.div>
 
-        <motion.p 
+        <motion.p
           className="banner__description"
-          initial={{ x: -100, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          transition={{ delay: 0.7, duration: 0.8 }}
+          initial={{ y: 24, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.55, duration: 0.7 }}
         >
-          {truncate(movie?.overview, 150)}
+          {truncate(movie?.overview, 180)}
         </motion.p>
+
+        <motion.div
+          className="banner__buttons"
+          initial={{ y: 24, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.7, duration: 0.7 }}
+        >
+          <a
+            className="banner__button banner__button--play"
+            href={`/movie/${movie.id}`}
+          >
+            <span className="banner__button-icon" aria-hidden="true">▶</span>
+            <span>Explore</span>
+          </a>
+          <a className="banner__button" href="/my-list">
+            <span>My List</span>
+          </a>
+        </motion.div>
       </div>
 
       <div className="banner--fadeBottom" />

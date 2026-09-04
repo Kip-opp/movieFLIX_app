@@ -1,34 +1,31 @@
+import { Link } from 'react-router-dom';
 import './Footer.css';
 
 function Footer() {
   return (
     <footer className="footer">
-      <div className="footer__content">
-        <div className="footer__social">
-          <span className="footer__social-icon">📘</span>
-          <span className="footer__social-icon">🐦</span>
-          <span className="footer__social-icon">📸</span>
-          <span className="footer__social-icon">▶️</span>
+      <div className="footer__inner">
+        <div className="footer__brand">
+          <span className="footer__mark">M</span>
+          <div>
+            <p className="footer__name">MovieFlix</p>
+            <p className="footer__tagline">Streaming-style discovery · Built with React & TMDB</p>
+          </div>
         </div>
 
-        <div className="footer__links">
-          <a href="#" className="footer__link">Audio Description</a>
-          <a href="#" className="footer__link">Help Center</a>
-          <a href="#" className="footer__link">Gift Cards</a>
-          <a href="#" className="footer__link">Media Center</a>
-          <a href="#" className="footer__link">Investor Relations</a>
-          <a href="#" className="footer__link">Jobs</a>
-          <a href="#" className="footer__link">Terms of Use</a>
-          <a href="#" className="footer__link">Privacy</a>
-          <a href="#" className="footer__link">Legal Notices</a>
-          <a href="#" className="footer__link">Cookie Preferences</a>
-          <a href="#" className="footer__link">Corporate Information</a>
-          <a href="#" className="footer__link">Contact Us</a>
-        </div>
+        <nav className="footer__nav" aria-label="Footer">
+          <Link to="/" className="footer__link">Home</Link>
+          <Link to="/movies" className="footer__link">Movies</Link>
+          <Link to="/tv-shows" className="footer__link">TV Shows</Link>
+          <Link to="/my-list" className="footer__link">My List</Link>
+        </nav>
 
-        <p className="footer__copyright">
-          © 2026 MovieFlix. Built with React & TMDB API.
-        </p>
+        <div className="footer__legal">
+          <p>© {new Date().getFullYear()} MovieFlix. All trademarks belong to their respective owners.</p>
+          <p className="footer__attr">
+            This product uses the TMDB API but is not endorsed or certified by TMDB.
+          </p>
+        </div>
       </div>
     </footer>
   );

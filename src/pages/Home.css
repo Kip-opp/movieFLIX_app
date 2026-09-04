@@ -1,20 +1,14 @@
 .home {
-  background-color: #111;
+  background:
+    radial-gradient(1100px 600px at 20% -10%, rgba(255, 77, 93, 0.18), transparent 60%),
+    radial-gradient(900px 500px at 100% 10%, rgba(11, 132, 178, 0.14), transparent 60%),
+    #0a0a0c;
   min-height: 100vh;
-  padding-bottom: 50px;
+  padding-bottom: 80px;
 }
 
-/* Ensures clean spacing between all sections */
-.home > * {
-  margin-bottom: 3px;
-}
-
-/* Loading state */
-.home--loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  color: white;
-  font-size: 2rem;
+.home__rail {
+  margin-top: -40px;
+  position: relative;
+  z-index: 2;
 }

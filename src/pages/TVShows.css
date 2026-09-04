@@ -1,27 +1,34 @@
 .tv-shows {
-  background-color: #111;
+  background: #0a0a0c;
   min-height: 100vh;
-  padding: 100px 50px 50px;
-  color: white;
+  padding: 130px clamp(24px, 5vw, 56px) 80px;
+  color: #f5f5f5;
+}
+
+.tv-shows__header {
+  margin-bottom: 36px;
+  border-left: 3px solid #ffd166;
+  padding-left: 18px;
+}
+
+.tv-shows__eyebrow {
+  font-size: 0.78rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+  margin-bottom: 8px;
 }
 
 .tv-shows__title {
-  font-size: 2.5rem;
-  margin-bottom: 30px;
-  font-weight: 700;
+  font-family: 'Bebas Neue', 'Oswald', sans-serif;
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin: 0 0 10px;
 }
 
-.tv-shows__content {
-  margin-top: 20px;
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-  .tv-shows {
-    padding: 80px 20px 30px;
-  }
-
-  .tv-shows__title {
-    font-size: 2rem;
-  }
+.tv-shows__lede {
+  max-width: 520px;
+  color: rgba(255, 255, 255, 0.65);
+  line-height: 1.5;
 }
