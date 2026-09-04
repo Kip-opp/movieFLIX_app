@@ -1,59 +1,70 @@
 import { useRef } from 'react';
-import { motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 import useFetch from '../hooks/useFetch';
-import MovieCard from './MovieCard';
+import MediaCard from './MediaCard';
 import './Row.css';
 
-function Row({ title, fetchUrl, isLargeRow = false }) {
-  const { data: movies, loading } = useFetch(fetchUrl);
+function Row({ title, fetchUrl, variant = 'backdrop', accent }) {
+  const { data, loading, error } = useFetch(fetchUrl);
   const scrollRef = useRef(null);
+  const navigate = useNavigate();
 
   const scroll = (direction) => {
     const { current } = scrollRef;
-    if (direction === 'left') {
-      current.scrollLeft -= 500;
-    } else {
-      current.scrollLeft += 500;
-    }
+    if (!current) return;
+    current.scrollBy({
+      left: direction === 'left' ? -520 : 520,
+      behavior: 'smooth',
+    });
   };
 
-  if (loading) return <div className="row--loading">Loading {title}...</div>;
-  if (!movies || movies.length === 0) return null;
+  const handleClick = (item) => {
+    if (item?.id) navigate(`/movie/${item.id}`);
+  };
 
   return (
-    <div className="row">
-      <h2 className="row__title">{title}</h2>
+    <section className="row" style={accent ? { '--row-accent': accent } : undefined}>
+      <header className="row__header">
+        <h2 className="row__title">{title}</h2>
+        {loading ? <span className="row__status">Loading…</span> : null}
+        {error ? <span className="row__status row__status--error">Couldn't load row</span> : null}
+      </header>
 
-      <div className="row__container">
-        <motion.button
-          className="row__button row__button--left"
+      <div className="row__viewport">
+        <button
+          type="button"
+          aria-label="Scroll left"
+          className="row__chevron row__chevron--left"
           onClick={() => scroll('left')}
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.9 }}
         >
-          ‹
-        </motion.button>
+          <span className="row__chevron-icon" aria-hidden="true">‹</span>
+        </button>
 
-        <div className="row__posters" ref={scrollRef}>
-          {movies.map((movie) => (
-            <MovieCard
-              key={movie.id}
-              movie={movie}
-              isLargeRow={isLargeRow}
-            />
-          ))}
+        <div className="row__rail" ref={scrollRef}>
+          {!loading && (!data || data.length === 0) ? (
+            <div className="row__empty">No titles in this collection yet.</div>
+          ) : (
+            data.map((item) => (
+              <MediaCard
+                key={`${item.id}-${item.media_type || 'm'}`}
+                item={item}
+                variant={variant}
+                onClick={handleClick}
+              />
+            ))
+          )}
         </div>
 
-        <motion.button
-          className="row__button row__button--right"
+        <button
+          type="button"
+          aria-label="Scroll right"
+          className="row__chevron row__chevron--right"
           onClick={() => scroll('right')}
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.9 }}
         >
-          ›
-        </motion.button>
+          <span className="row__chevron-icon" aria-hidden="true">›</span>
+        </button>
       </div>
-    </div>
+    </section>
   );
 }
 
