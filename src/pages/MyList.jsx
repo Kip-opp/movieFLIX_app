@@ -1,37 +1,38 @@
-import { motion } from 'framer-motion';
-import { useMyListContext } from '../context/MyListContext';
-import MovieCard from '../components/MovieCard';
+import { useNavigate } from 'react-router-dom';
+import { useMyListContext } from '../context/useMyListContext';
+import MediaCard from '../components/MediaCard';
 import './MyList.css';
 
 function MyList() {
   const { myList } = useMyListContext();
+  const navigate = useNavigate();
 
   return (
     <div className="my-list">
-      <motion.h1 
-        className="my-list__title"
-        initial={{ y: -50, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.5 }}
-      >
-        My List
-      </motion.h1>
+      <header className="my-list__header">
+        <p className="my-list__eyebrow">Saved · {myList.length} title{myList.length === 1 ? '' : 's'}</p>
+        <h1 className="my-list__title">My List</h1>
+        <p className="my-list__lede">
+          Titles you save live in this browser only. Sign in later to sync them across devices.
+        </p>
+      </header>
 
       {myList.length === 0 ? (
         <div className="my-list__empty">
-          <p>Your list is empty. Start adding movies!</p>
+          <span className="my-list__empty-glyph" aria-hidden="true">＋</span>
+          <p>Your list is empty. Start adding movies from any row.</p>
         </div>
       ) : (
-        <motion.div 
-          className="my-list__grid"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-        >
-          {myList.map((movie) => (
-            <MovieCard key={movie.id} movie={movie} isLargeRow />
+        <div className="my-list__grid">
+          {myList.map((item) => (
+            <MediaCard
+              key={item.id}
+              item={item}
+              variant="poster"
+              onClick={(m) => navigate(`/movie/${m.id}`)}
+            />
           ))}
-        </motion.div>
+        </div>
       )}
     </div>
   );

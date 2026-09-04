@@ -1,22 +1,11 @@
-import { createContext, useContext } from 'react';
 import useMyList from '../hooks/useMyList';
+import { MyListContext } from './useMyListContext';
 
-const MyListContext = createContext();
-
-export const MyListProvider = ({ children }) => {
-  const listData = useMyList();
-
+export function MyListProvider({ children }) {
+  const value = useMyList();
   return (
-    <MyListContext.Provider value={listData}>
+    <MyListContext.Provider value={value}>
       {children}
     </MyListContext.Provider>
   );
-};
-
-export const useMyListContext = () => {
-  const context = useContext(MyListContext);
-  if (!context) {
-    throw new Error('useMyListContext must be used within MyListProvider');
-  }
-  return context;
-};
+}
