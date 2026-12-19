@@ -51,7 +51,7 @@ function MediaCard({ item, variant = 'backdrop', onClick }) {
       type="button"
       className={`media-card media-card--${variant}`}
       onClick={() => onClick?.(item)}
-      aria-label={`${title}${year ? ` (${year})` : ''}${rating ? `, rated ${rating}` : ''}`}
+      aria-label={`${kind ? `${kind}: ` : ''}${title}${year ? ` (${year})` : ''}${rating ? `, rated ${rating}` : ''}`}
     >
       <img
         src={url}
