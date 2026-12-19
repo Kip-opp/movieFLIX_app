@@ -127,6 +127,20 @@
   color: rgba(255, 255, 255, 0.5);
 }
 
+.banner--fallback {
+  background:
+    radial-gradient(ellipse at 75% 30%, rgba(255, 77, 93, 0.2), transparent 42%),
+    linear-gradient(125deg, #17171b, #0a0a0c 72%);
+}
+
+.banner--fallback .banner__contents {
+  bottom: clamp(80px, 16vh, 160px);
+}
+
+.banner--fallback .banner__buttons button {
+  font-family: inherit;
+}
+
 .banner__shimmer {
   position: absolute;
   inset: 0;

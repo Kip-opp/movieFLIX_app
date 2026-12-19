@@ -1,4 +1,4 @@
-import { useEffect, useReducer } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { motion } from 'framer-motion';
 import { getJson } from '../lib/apiClient.js';
 import requests from '../utils/requests';
@@ -22,6 +22,7 @@ function reducer(state, action) {
 
 function Banner() {
   const [state, dispatch] = useReducer(reducer, initialState);
+  const [retryToken, setRetryToken] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -31,7 +32,10 @@ function Banner() {
       .then((payload) => {
         if (!active) return;
         const list = Array.isArray(payload?.results) ? payload.results : [];
-        const candidates = list.filter((m) => m?.backdrop_path);
+        const candidates = list.filter((m) => Number.isInteger(m?.id) && m.id > 0
+          && ['movie', 'tv'].includes(m.media_type)
+          && (typeof m.title === 'string' || typeof m.name === 'string')
+          && m.backdrop_path);
         if (candidates.length === 0) {
           dispatch({ type: 'failure' });
           return;
@@ -47,7 +51,7 @@ function Banner() {
       active = false;
       controller.abort();
     };
-  }, []);
+  }, [retryToken]);
 
   if (state.loading) {
     return (
@@ -59,8 +63,26 @@ function Banner() {
 
   if (!state.movie) {
     return (
-      <header className="banner banner--loading">
-        <p>Nothing to feature right now.</p>
+      <header className="banner banner--fallback">
+        <div className="banner__contents">
+          <p className="banner__chip banner__chip--ghost">MovieFlix · TMDB catalog</p>
+          <h1 className="banner__title">Find your next favorite</h1>
+          <p className="banner__description" role="status">
+            Featured titles are temporarily unavailable. Browse the catalog or try loading them again.
+          </p>
+          <div className="banner__buttons">
+            <a className="banner__button banner__button--play" href="/movies">Browse films</a>
+            <a className="banner__button" href="/tv-shows">Browse series</a>
+            <button
+              className="banner__button"
+              type="button"
+              onClick={() => setRetryToken((value) => value + 1)}
+            >
+              Retry featured titles
+            </button>
+          </div>
+        </div>
+        <div className="banner--fadeBottom" />
       </header>
     );
   }
@@ -99,8 +121,8 @@ function Banner() {
           {movie?.vote_average ? (
             <span className="banner__chip">★ {movie.vote_average.toFixed(1)}</span>
           ) : null}
-          {movie?.release_date ? (
-            <span className="banner__chip">{movie.release_date.split('-')[0]}</span>
+          {(movie?.release_date || movie?.first_air_date) ? (
+            <span className="banner__chip">{(movie.release_date || movie.first_air_date).split('-')[0]}</span>
           ) : null}
           {movie?.media_type ? (
             <span className="banner__chip banner__chip--ghost">
@@ -126,7 +148,7 @@ function Banner() {
         >
           <a
             className="banner__button banner__button--play"
-            href={`/movie/${movie.id}`}
+            href={`/title/${movie.media_type}/${movie.id}`}
           >
             <span className="banner__button-icon" aria-hidden="true">▶</span>
             <span>Explore</span>
