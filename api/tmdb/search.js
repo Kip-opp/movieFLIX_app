@@ -23,6 +23,11 @@ export default async function handler(req, res) {
       page,
       include_adult: 'false',
     });
+    data.results = Array.isArray(data?.results)
+      ? data.results.filter((item) => Number.isInteger(item?.id) && item.id > 0
+        && ['movie', 'tv'].includes(item.media_type)
+        && (typeof item.title === 'string' || typeof item.name === 'string'))
+      : [];
     withCache(res, 's-maxage=120, stale-while-revalidate=300');
     return res.status(200).json(data);
   } catch (err) {

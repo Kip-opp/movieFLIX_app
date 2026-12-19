@@ -8,6 +8,11 @@ export default async function handler(req, res) {
 
   try {
     const data = await tmdbFetch('/trending/all/week', { language: 'en-US' });
+    data.results = Array.isArray(data?.results)
+      ? data.results.filter((item) => Number.isInteger(item?.id) && item.id > 0
+        && ['movie', 'tv'].includes(item.media_type)
+        && (typeof item.title === 'string' || typeof item.name === 'string'))
+      : [];
     withCache(res, 's-maxage=300, stale-while-revalidate=600');
     return res.status(200).json(data);
   } catch (err) {
