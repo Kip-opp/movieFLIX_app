@@ -65,6 +65,83 @@
   padding: 0;
 }
 
+.navbar__menu-wrap {
+  position: relative;
+}
+
+.navbar__menu-trigger {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+
+.navbar__dropdown {
+  position: absolute;
+  top: calc(100% + 18px);
+  z-index: 60;
+  padding: 18px;
+  color: #f5f5f5;
+  background: rgba(18, 18, 22, 0.98);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.4);
+}
+
+.navbar__genre-dropdown {
+  left: -150px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(150px, 1fr));
+  gap: 24px;
+  width: min(480px, calc(100vw - 32px));
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+}
+
+.navbar__genre-column {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.navbar__genre-column h2,
+.navbar__profile-dropdown h2 {
+  margin: 0 0 8px;
+  color: #ff8590;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.navbar__genre-column a,
+.navbar__profile-dropdown a {
+  padding: 6px 8px;
+  color: rgba(255, 255, 255, 0.82);
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.navbar__genre-column a:hover,
+.navbar__genre-column a:focus-visible,
+.navbar__profile-dropdown a:hover,
+.navbar__profile-dropdown a:focus-visible {
+  color: #fff;
+  background: rgba(255, 77, 93, 0.18);
+  outline: none;
+}
+
+.navbar__profile-dropdown {
+  right: 0;
+  width: 220px;
+}
+
+.navbar__profile-dropdown p {
+  margin: 0 0 12px;
+  color: rgba(255, 255, 255, 0.56);
+  font-size: 0.82rem;
+}
+
 .navbar__link {
   color: rgba(245, 245, 245, 0.78);
   text-decoration: none;
@@ -201,12 +278,33 @@
     gap: 16px;
   }
   .navbar__nav {
+    justify-content: flex-end;
+    gap: 0;
+  }
+  .navbar__nav > li:not(.navbar__menu-wrap) {
     display: none;
+  }
+  .navbar__genre-dropdown {
+    left: auto;
+    right: -80px;
+  }
+  .navbar__link {
+    font-size: 0.75rem;
   }
 }
 
 @media (max-width: 540px) {
   .navbar__brand-word {
     display: none;
+  }
+  .navbar {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .navbar__inner {
+    gap: 10px;
+  }
+  .navbar__tools {
+    gap: 8px;
   }
 }

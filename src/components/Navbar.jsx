@@ -1,14 +1,20 @@
 import { useEffect, useState, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import useFetch from '../hooks/useFetch';
+import requests from '../utils/requests';
 import './Navbar.css';
 
 function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [genreMenuOpen, setGenreMenuOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
   const inputRef = useRef(null);
+  const { data: movieGenres, loading: movieGenresLoading, error: movieGenresError } = useFetch(requests.genres('movie'));
+  const { data: tvGenres, loading: tvGenresLoading, error: tvGenresError } = useFetch(requests.genres('tv'));
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60);
@@ -24,6 +30,18 @@ function Navbar() {
     }
     return undefined;
   }, [open]);
+
+  useEffect(() => {
+    if (!genreMenuOpen && !profileMenuOpen) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') {
+        setGenreMenuOpen(false);
+        setProfileMenuOpen(false);
+      }
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [genreMenuOpen, profileMenuOpen]);
 
   const submit = (e) => {
     e.preventDefault();
@@ -48,10 +66,41 @@ function Navbar() {
         </Link>
 
         <ul className="navbar__nav">
-          <li><Link to="/" end className={({ isActive }) => `navbar__link ${isActive ? 'is-active' : ''}`}>Home</Link></li>
-          <li><Link to="/movies" className={({ isActive }) => `navbar__link ${isActive ? 'is-active' : ''}`}>Movies</Link></li>
-          <li><Link to="/tv-shows" className={({ isActive }) => `navbar__link ${isActive ? 'is-active' : ''}`}>TV Shows</Link></li>
-          <li><Link to="/my-list" className={({ isActive }) => `navbar__link ${isActive ? 'is-active' : ''}`}>My List</Link></li>
+          <li><NavLink to="/" end className={({ isActive }) => `navbar__link ${isActive ? 'is-active' : ''}`}>Home</NavLink></li>
+          <li><NavLink to="/movies" className={({ isActive }) => `navbar__link ${isActive ? 'is-active' : ''}`}>Movies</NavLink></li>
+          <li><NavLink to="/tv-shows" className={({ isActive }) => `navbar__link ${isActive ? 'is-active' : ''}`}>TV Shows</NavLink></li>
+          <li className="navbar__menu-wrap">
+            <button
+              className={`navbar__link navbar__menu-trigger ${genreMenuOpen ? 'is-active' : ''}`}
+              type="button"
+              aria-expanded={genreMenuOpen}
+              aria-haspopup="true"
+              onClick={() => {
+                setGenreMenuOpen((value) => !value);
+                setProfileMenuOpen(false);
+              }}
+            >Genres</button>
+            {genreMenuOpen ? (
+              <div className="navbar__dropdown navbar__genre-dropdown">
+                <div className="navbar__genre-column">
+                  <h2>Movies</h2>
+                  {movieGenresLoading ? <p role="status">Loading…</p> : null}
+                  {movieGenresError ? <p role="alert">Genres unavailable</p> : null}
+                  {movieGenres.map((genre) => (
+                    <Link key={genre.id} to={`/genres/movie/${genre.id}`} onClick={() => setGenreMenuOpen(false)}>{genre.name}</Link>
+                  ))}
+                </div>
+                <div className="navbar__genre-column">
+                  <h2>TV Shows</h2>
+                  {tvGenresLoading ? <p role="status">Loading…</p> : null}
+                  {tvGenresError ? <p role="alert">Genres unavailable</p> : null}
+                  {tvGenres.map((genre) => (
+                    <Link key={genre.id} to={`/genres/tv/${genre.id}`} onClick={() => setGenreMenuOpen(false)}>{genre.name}</Link>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </li>
         </ul>
 
         <div className="navbar__tools">
@@ -66,9 +115,27 @@ function Navbar() {
               <path d="m21 21-4.3-4.3" />
             </svg>
           </button>
-          <button className="navbar__avatar" aria-label="Account">
+          <div className="navbar__menu-wrap navbar__profile-wrap">
+          <button
+            className="navbar__avatar"
+            aria-label="Profile menu"
+            aria-expanded={profileMenuOpen}
+            aria-haspopup="true"
+            onClick={() => {
+              setProfileMenuOpen((value) => !value);
+              setGenreMenuOpen(false);
+            }}
+          >
             <span>K</span>
           </button>
+          {profileMenuOpen ? (
+            <div className="navbar__dropdown navbar__profile-dropdown">
+              <h2>Profile</h2>
+              <p>Saved on this browser</p>
+              <Link to="/my-list" onClick={() => setProfileMenuOpen(false)}>My List</Link>
+            </div>
+          ) : null}
+          </div>
         </div>
       </div>
 
