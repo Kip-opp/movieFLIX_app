@@ -10,7 +10,7 @@ A React + Vite single-page app for browsing TMDB catalog data through a Vercel-h
 - **Graceful fallbacks** — every image has an inline SVG poster fallback; every fetch has loading/error states.
 - **Vercel-ready** — `vercel.json` rewrites handle SPA deep links; `/api/*` resolves to serverless functions first.
 
-## Architecture (Phase 1)
+## Architecture
 
 ```
 Browser  ─►  Vercel Edge  ─►  /api/tmdb/*  ─►  TMDB API (server-side)
@@ -24,11 +24,22 @@ Browser  ─►  Vercel Edge  ─►  /api/tmdb/*  ─►  TMDB API (server-side
 api/
 ├── _tmdb.js                # shared TMDB fetch helper (timeout, cache headers)
 ├── health.js
+├── ai/
+│   ├── search.js            # optional natural-language search
+│   └── searchValidation.js
+├── previews/
+│   └── [mediaType]/[id].js  # validated movie and TV preview lookup
 └── tmdb/
     ├── discover.js
+    ├── genreIds.js
+    ├── genres/[mediaType].js
+    ├── recommendations.js
     ├── search.js
     ├── trending.js
-    └── movie/
+    ├── movie/
+    │   ├── [id].js
+    │   └── [id]/videos.js
+    └── tv/
         ├── [id].js
         └── [id]/videos.js
 src/
@@ -74,7 +85,7 @@ npm install
 npm run dev
 ```
 
-The Vite dev server proxies `/api/*` directly to Vercel Functions via the same paths during `vercel dev`, or you can run the Vercel CLI alongside.
+The Vite development server uses the included API middleware to run the handlers in `api/` at their `/api/*` paths. No Vercel CLI is needed for local development. Configure a TMDB key or read token in `.env.local` for live catalogue requests.
 
 ## Scripts
 
@@ -83,7 +94,8 @@ The Vite dev server proxies `/api/*` directly to Vercel Functions via the same p
 | `npm run dev` | Vite dev server |
 | `npm run build` | Production build to `dist/` |
 | `npm run lint` | ESLint |
-| `npm run check` | `lint` + `build` (CI gate) |
+| `npm test` | Run the focused API and utility test suite |
+| `npm run check` | `lint` + `test` + `build` (pre-push gate) |
 | `npm run preview` | Preview the built bundle |
 
 ## Environment variables
@@ -92,9 +104,9 @@ Server-only (set in Vercel → Project → Settings → Environment Variables):
 
 | Variable | Notes |
 |----------|-------|
-| `TMDB_API_KEY` | TMDB v3 API key |
-| `TMDB_API_TOKEN` | TMDB v4 read access token (preferred) |
-| `TMDB_BASE_URL` | Defaults to `https://api.themoviedb.org/3` |
+| `TMDB_API_TOKEN` | TMDB v4 read access token (recommended); configure this or `TMDB_API_KEY` |
+| `TMDB_API_KEY` | TMDB v3 API key; configure this or `TMDB_API_TOKEN` |
+| `TMDB_BASE_URL` | Optional; defaults to `https://api.themoviedb.org/3` |
 
 Client-safe (only public values here, never secrets):
 
@@ -104,13 +116,9 @@ Client-safe (only public values here, never secrets):
 
 See `.env.example`.
 
-## Deploying to Vercel
+Ask MovieFlix uses the optional server-only `OPENAI_API_KEY`. Preview fallback lookup uses the optional server-only `KINOCHECK_API_KEY`. Literal TMDB title search and TMDB-sourced previews work without these optional keys.
 
-1. Push to GitHub.
-2. Vercel → **New Project** → import the repo.
-3. Framework preset: **Vite**. Build: `npm run build`. Output: `dist`.
-4. Add the three server-only `TMDB_*` variables.
-5. Every PR gets a preview URL; `main` is production.
+
 
 ## Roadmap
 
