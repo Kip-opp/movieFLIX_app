@@ -8,6 +8,8 @@ import TVShows from './pages/TVShows';
 import MyList from './pages/MyList';
 import MovieDetail from './pages/MovieDetail';
 import Search from './pages/Search';
+import GenrePage from './pages/GenrePage';
+import GenreDirectory from './pages/GenreDirectory';
 import './App.css';
 
 function NotFound() {
@@ -33,7 +35,9 @@ function App() {
               <Route path="/tv-shows" element={<TVShows />} />
               <Route path="/my-list" element={<MyList />} />
               <Route path="/search" element={<Search />} />
-              <Route path="/movie/:id" element={<MovieDetail />} />
+              <Route path="/genres" element={<GenreDirectory />} />
+              <Route path="/genres/:mediaType/:genreId" element={<GenrePage />} />
+              <Route path="/title/:mediaType/:id" element={<MovieDetail />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </main>
