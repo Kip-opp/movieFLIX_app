@@ -1,5 +1,6 @@
 import Row from '../components/Row';
 import requests from '../utils/requests';
+import GenreRows from '../components/GenreRows';
 import './Movies.css';
 
 const ROWS = [
@@ -32,6 +33,7 @@ function Movies() {
             accent={row.accent}
           />
         ))}
+        <GenreRows mediaType="movie" />
       </div>
     </div>
   );

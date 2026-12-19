@@ -1,5 +1,6 @@
 import Banner from '../components/Banner';
 import Row from '../components/Row';
+import Recommendations from '../components/Recommendations';
 import requests from '../utils/requests';
 import './Home.css';
 
@@ -15,19 +16,23 @@ const ROWS = [
 ];
 
 function Home() {
+  const renderRow = (row) => (
+    <Row
+      key={row.title}
+      title={row.title}
+      fetchUrl={row.url}
+      variant={row.variant}
+      accent={row.accent}
+    />
+  );
+
   return (
     <div className="home">
       <Banner />
       <div className="home__rail">
-        {ROWS.map((row) => (
-          <Row
-            key={row.title}
-            title={row.title}
-            fetchUrl={row.url}
-            variant={row.variant}
-            accent={row.accent}
-          />
-        ))}
+        {ROWS.slice(0, 3).map(renderRow)}
+        <Recommendations />
+        {ROWS.slice(3).map(renderRow)}
       </div>
     </div>
   );

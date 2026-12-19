@@ -1,5 +1,6 @@
 import Row from '../components/Row';
 import requests from '../utils/requests';
+import GenreRows from '../components/GenreRows';
 import './TVShows.css';
 
 function TVShows() {
@@ -22,10 +23,11 @@ function TVShows() {
         />
         <Row
           title="Trending This Week"
-          fetchUrl={requests.trending}
+          fetchUrl={requests.collections.tvTrending}
           variant="backdrop"
           accent="#06d6a0"
         />
+        <GenreRows mediaType="tv" />
       </div>
     </div>
   );
