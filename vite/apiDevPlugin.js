@@ -86,15 +86,58 @@ function buildQuery(reqUrl, dynamicParams = {}) {
   return query;
 }
 
-function createNodeReq(req, dynamicParams) {
+function createNodeReq(req, dynamicParams, body = req.body) {
   const url = req.url || '/';
   return {
     method: req.method || 'GET',
     headers: req.headers || {},
     url,
     query: buildQuery(url, dynamicParams),
-    body: req.body,
+    body,
   };
+}
+
+function readRequestBody(req, maxBytes = 16 * 1024) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let bytes = 0;
+    let tooLarge = false;
+    req.on('data', (chunk) => {
+      if (tooLarge) return;
+      bytes += Buffer.byteLength(chunk);
+      if (bytes > maxBytes) {
+        tooLarge = true;
+        chunks.length = 0;
+        return;
+      }
+      chunks.push(Buffer.from(chunk));
+    });
+    req.on('end', () => {
+      if (tooLarge) {
+        const error = new Error('Request body too large');
+        error.status = 413;
+        reject(error);
+        return;
+      }
+      if (chunks.length === 0) {
+        resolve(undefined);
+        return;
+      }
+      const rawBody = Buffer.concat(chunks).toString('utf8');
+      if (!String(req.headers?.['content-type'] || '').includes('application/json')) {
+        resolve(rawBody);
+        return;
+      }
+      try {
+        resolve(JSON.parse(rawBody));
+      } catch {
+        const error = new Error('Invalid JSON request body');
+        error.status = 400;
+        reject(error);
+      }
+    });
+    req.on('error', reject);
+  });
 }
 
 function normalizeApiPath(urlPath) {
@@ -222,7 +265,11 @@ export default function apiDevPlugin() {
           }
 
           const nodeRes = createNodeRes(res);
-          const nodeReq = createNodeReq(req, entry.dynamicParams);
+          let body = req.body;
+          if (body === undefined && !['GET', 'HEAD'].includes(req.method || 'GET')) {
+            body = await readRequestBody(req);
+          }
+          const nodeReq = createNodeReq(req, entry.dynamicParams, body);
 
           await handler(nodeReq, nodeRes);
 
