@@ -1,7 +1,12 @@
-async function request(url, { signal } = {}) {
+async function request(url, { signal, method = 'GET', body } = {}) {
   const response = await fetch(url, {
     signal,
-    headers: { Accept: 'application/json' },
+    method,
+    headers: {
+      Accept: 'application/json',
+      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
 
   if (!response.ok) {
@@ -22,6 +27,10 @@ async function request(url, { signal } = {}) {
 
 export async function getJson(url, { signal } = {}) {
   return request(url, { signal });
+}
+
+export async function postJson(url, body, { signal } = {}) {
+  return request(url, { signal, method: 'POST', body });
 }
 
 export async function getText(url, { signal } = {}) {

@@ -18,11 +18,11 @@ function reducer(state, action) {
   }
 }
 
-function useFetch(url) {
-  const [state, dispatch] = useReducer(reducer, { ...initialState, loading: Boolean(url) });
+function useFetch(url, refreshToken = 0, enabled = true) {
+  const [state, dispatch] = useReducer(reducer, { ...initialState, loading: Boolean(url && enabled) });
 
   useEffect(() => {
-    if (!url) {
+    if (!url || !enabled) {
       dispatch({ type: 'reset' });
       return undefined;
     }
@@ -46,7 +46,7 @@ function useFetch(url) {
       active = false;
       controller.abort();
     };
-  }, [url]);
+  }, [url, refreshToken, enabled]);
 
   return state;
 }
